@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Democracy Dialogue 2026 — Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #F6F5F1;
+      --surface: #FFFFFF;
+      --soft: #F0EEE8;
+      --ink: #121C2A;
+      --muted: #5E6A78;
+      --border: #DCD7CC;
+      --navy: #0E1F38;
+      --gold: #A68332;
+
+      --ruling-bg: #F8F1E5;
+      --ruling-ink: #7D4910;
+      --ruling-border: #E2CFA9;
+
+      --opp-bg: #E9F2EC;
+      --opp-ink: #1B5435;
+      --opp-border: #BDD6C6;
+
+      --err-bg: #F5E9E8;
+      --err-ink: #7E2724;
+      --err-border: #DFC2BF;
+
+      --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --shadow: 0 4px 18px rgba(18, 28, 42, 0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: var(--font-serif);
+      color: var(--ink);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    p { margin: 0; }
+    button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.56; }
+
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .masthead {
+      background: var(--surface);
+      border-top: 3px solid var(--gold);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .masthead-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .logo-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: var(--soft);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-fallback {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--navy);
+    }
+
+    .logo-wrap.has-img .logo-fallback { display: none; }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .brand-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .tagline {
+      color: var(--gold);
+      font-weight: 600;
+      font-style: italic;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--muted);
+    }
+
+    .pill.is-live {
+      background: var(--opp-bg);
+      border-color: var(--opp-border);
+      color: var(--opp-ink);
+    }
+
+    .pill.is-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-ink);
+    }
+
+    .pill.is-warn {
+      background: var(--ruling-bg);
+      border-color: var(--ruling-border);
+      color: var(--ruling-ink);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn-primary { background: var(--navy); color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: #172E52; }
+
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: var(--soft); }
+
+    .btn-danger { background: var(--err-bg); color: var(--err-ink); border-color: var(--err-border); }
+    .btn-danger:hover:not(:disabled) { background: #EBDCDA; }
+
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(14, 31, 56, 0.12);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 22px 24px;
+    }
+
+    .kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .alert-error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-ink);
+    }
+
+    .alert-ok {
+      background: var(--opp-bg);
+      border-color: var(--opp-border);
+      color: var(--opp-ink);
+    }
+
+    /* PIN Gate */
+    .gate-wrap {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 28px;
+    }
+
+    .gate-title {
+      font-size: 1.55rem;
+      margin-bottom: 8px;
+    }
+
+    /* Main Admin Layout */
+    .admin-shell {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 20px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Side Badges */
+    .side-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .side-badge.is-ruling {
+      background: var(--ruling-bg);
+      color: var(--ruling-ink);
+      border-color: var(--ruling-border);
+    }
+
+    .side-badge.is-opposition {
+      background: var(--opp-bg);
+      color: var(--opp-ink);
+      border-color: var(--opp-border);
+    }
+
+    .side-badge img {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .side-badge .badge-monogram {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.65rem;
+      border: 1px solid currentColor;
+      flex-shrink: 0;
+    }
+
+    .side-badge.has-img .badge-monogram { display: none; }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      padding: 18px 20px;
+    }
+
+    .kpi-card.is-ruling {
+      background: var(--ruling-bg);
+      border-color: var(--ruling-border);
+      color: var(--ruling-ink);
+    }
+
+    .kpi-card.is-opposition {
+      background: var(--opp-bg);
+      border-color: var(--opp-border);
+      color: var(--opp-ink);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .kpi-card.is-ruling .kpi-label { color: var(--ruling-ink); }
+    .kpi-card.is-opposition .kpi-label { color: var(--opp-ink); }
+
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .kpi-card.is-ruling .kpi-sub { color: var(--ruling-ink); opacity: 0.88; }
+    .kpi-card.is-opposition .kpi-sub { color: var(--opp-ink); opacity: 0.88; }
+
+    .kpi-icon-img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+    }
+
+    /* Two-Column Config + Add */
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 1.22rem;
+      line-height: 1.25;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .sub-editor-box {
+      padding: 13px 14px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sub-editor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .spin-mode-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    .mode-btn.is-active {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* Checkbox Preference List */
+    .pref-check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pref-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .pref-check-item input {
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    /* Table Toolbar & Table */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: var(--surface);
+    }
+
+    .data-table th, .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .data-table thead th {
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover { background: #FAF9F5; }
+
+    .pref-tags {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pref-tag {
+      font-size: 0.8rem;
+      color: var(--ink);
+    }
+
+    .col-actions {
+      text-align: right !important;
+      white-space: nowrap;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 28, 42, 0.48);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px 24px;
+    }
+
+    .modal-card .stack {
+      gap: 10px;
+    }
+
+    .modal-card .pref-check-item {
+      padding: 6px 9px;
+      font-size: 0.83rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .footer {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.55);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer a {
+      color: var(--navy);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 940px) {
+      .grid-two { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <div class="logo-wrap">
+          <img
+            src="image_3c57dd.jpg"
+            alt="The Democracy Dialogue 2026 Logo"
+            onload="this.parentElement.classList.add('has-img')"
+            onerror="this.style.display='none'"
+          />
+          <span class="logo-fallback" aria-hidden="true">TDD</span>
+        </div>
+        <div>
+          <div class="brand-title">The Democracy Dialogue 2026 &mdash; Winter Edition</div>
+          <div class="brand-meta">
+            <span class="tagline">Question. Debate. Deliberate.</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>Organizer Admin Panel</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="syncStatusPill" class="pill hidden" aria-live="polite">Syncing…</span>
+        <button type="button" id="manualRefreshBtn" class="btn btn-secondary btn-sm hidden">
+          Refresh
+        </button>
+        <a href="tdd_delegate_live_final.html" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+          Open Delegate Panel &#8599;
+        </a>
+        <button type="button" id="lockAdminBtn" class="btn btn-secondary btn-sm hidden">
+          Lock Panel
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PIN Gate -->
+  <main id="pinGate" class="gate-wrap">
+    <section class="card gate-card">
+      <div class="kicker">Organizer Access Gate</div>
+      <h1 class="gate-title">Enter Organizer PIN</h1>
+      <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 18px;">
+        Enter the 6-digit organizer PIN to manage event agendas, spin mode, and live delegate allocations.
+      </p>
+
+      <form id="pinForm" class="stack" novalidate>
+        <div>
+          <label for="pinInput" class="field-label">Organizer PIN</label>
+          <input
+            id="pinInput"
+            type="password"
+            inputmode="numeric"
+            class="input mono"
+            placeholder="Enter PIN"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <div id="pinError" class="alert alert-error hidden" role="alert"></div>
+        <button type="submit" id="pinSubmitBtn" class="btn btn-primary">
+          Unlock Admin Panel
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Unlocked Admin Dashboard -->
+  <main id="adminMain" class="admin-shell hidden">
+    <div id="adminNotice" class="alert hidden" role="status" aria-live="polite"></div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Live KPI summary">
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Delegates</span>
+        </div>
+        <div id="kpiTotal" class="kpi-value mono">0</div>
+        <div id="kpiLastSync" class="kpi-sub">Auto-refresh every 6s</div>
+      </div>
+
+      <div class="card kpi-card is-ruling">
+        <div class="kpi-top">
+          <span class="kpi-label">Ruling (NDA)</span>
+          <img
+            src="image_3c631e.jpg"
+            alt="NDA Badge"
+            class="kpi-icon-img"
+            onerror="this.style.display='none'"
+          />
+        </div>
+        <div id="kpiRuling" class="kpi-value mono">0</div>
+        <div class="kpi-sub">Assigned bench count</div>
+      </div>
+
+      <div class="card kpi-card is-opposition">
+        <div class="kpi-top">
+          <span class="kpi-label">Opposition (INDIA)</span>
+          <img
+            src="image_3c6684.png"
+            alt="INDIA Badge"
+            class="kpi-icon-img"
+            onerror="this.style.display='none'"
+          />
+        </div>
+        <div id="kpiOpp" class="kpi-value mono">0</div>
+        <div class="kpi-sub">Assigned bench count</div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Next Spin Mode</span>
+        </div>
+        <div id="kpiSpinMode" class="kpi-value" style="font-size: 1.25rem; margin-top: 8px;">Strict Alternating</div>
+        <div id="kpiNextSide" class="kpi-sub">Next: Ruling (NDA)</div>
+      </div>
+    </section>
+
+    <!-- Config Editor + Manual Add -->
+    <section class="grid-two">
+      <article class="card">
+        <div class="panel-head">
+          <div>
+            <div class="kicker">Event Configuration</div>
+            <h2 class="panel-title">Agendas, Resources &amp; Spin Mode</h2>
+          </div>
+          <span id="configStatusPill" class="pill">Synced</span>
+        </div>
+
+        <form id="configForm" class="stack">
+          <div>
+            <label for="cfgMainAgenda" class="field-label">Round 01 &mdash; Main Agenda</label>
+            <textarea id="cfgMainAgenda" class="textarea" rows="2" required></textarea>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label for="cfgBrochureUrl" class="field-label">Brochure URL</label>
+              <input id="cfgBrochureUrl" type="url" class="input" required />
+            </div>
+            <div>
+              <label for="cfgGuideUrl" class="field-label">Background Guide URL</label>
+              <input id="cfgGuideUrl" type="url" class="input" required />
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label">Spin Mode</span>
+            <div class="spin-mode-group">
+              <button type="button" id="modeStrictBtn" class="mode-btn is-active" data-mode="strict_alternating">
+                Strict Alternating
+              </button>
+              <button type="button" id="modeRandomBtn" class="mode-btn" data-mode="random">
+                50/50 Random
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label">Round 02 &mdash; Sub-Agendas (01&ndash;04)</span>
+            <div id="cfgSubAgendaEditors" class="stack"></div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="submit" id="saveConfigBtn" class="btn btn-primary">
+              Save Configuration
+            </button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="panel-head">
+          <div>
+            <div class="kicker">Manual Entry</div>
+            <h2 class="panel-title">Add Delegate Manually</h2>
+          </div>
+        </div>
+
+        <form id="manualAddForm" class="stack" novalidate>
+          <div>
+            <label for="addFullName" class="field-label">Full Name (at least 2 words)</label>
+            <input id="addFullName" type="text" class="input" placeholder="e.g., Meera Nair" required />
+          </div>
+
+          <div>
+            <label for="addSide" class="field-label">Assigned Side</label>
+            <select id="addSide" class="select">
+              <option value="Ruling">Ruling (NDA)</option>
+              <option value="Opposition">Opposition (INDIA)</option>
+            </select>
+          </div>
+
+          <div>
+            <span class="field-label">Preferences (select up to 3)</span>
+            <div id="addPrefsList" class="pref-check-list"></div>
+          </div>
+
+          <div id="addFormError" class="alert alert-error hidden" role="alert"></div>
+
+          <button type="submit" id="manualAddBtn" class="btn btn-primary">
+            Add Delegate
+          </button>
+        </form>
+      </article>
+    </section>
+
+    <!-- Live Delegate Table -->
+    <section class="card">
+      <div class="panel-head">
+        <div>
+          <div class="kicker">Central Google Sheet Registry</div>
+          <h2 class="panel-title">Delegate Allocations</h2>
+        </div>
+        <span id="tableCountPill" class="pill mono">0 delegates</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input
+            id="searchInput"
+            type="search"
+            class="input"
+            style="min-width: 270px; width: auto;"
+            placeholder="Search name, side, or preference…"
+          />
+          <select id="sideFilterSelect" class="select" style="width: auto;">
+            <option value="all">All Sides</option>
+            <option value="Ruling">Ruling (NDA)</option>
+            <option value="Opposition">Opposition (INDIA)</option>
+          </select>
+        </div>
+
+        <div class="toolbar-right">
+          <button type="button" id="exportCsvBtn" class="btn btn-secondary">
+            Export CSV
+          </button>
+          <button type="button" id="backupJsonBtn" class="btn btn-secondary">
+            Backup JSON
+          </button>
+          <button type="button" id="resetAllBtn" class="btn btn-danger">
+            Reset All
+          </button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Delegate Name</th>
+              <th>Assigned Side</th>
+              <th>Sub-Agenda Preferences (Up to 3)</th>
+              <th>Timestamp</th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="delegatesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Edit Delegate -->
+  <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="card modal-card">
+      <div class="kicker">Edit Record</div>
+      <h3 id="editModalTitle" class="panel-title" style="margin-bottom: 14px;">Edit Delegate</h3>
+      <form id="editForm" class="stack" novalidate>
+        <div>
+          <label for="editFullName" class="field-label">Full Name (at least 2 words)</label>
+          <input id="editFullName" type="text" class="input" required />
+        </div>
+        <div>
+          <label for="editSide" class="field-label">Assigned Side</label>
+          <select id="editSide" class="select">
+            <option value="Ruling">Ruling (NDA)</option>
+            <option value="Opposition">Opposition (INDIA)</option>
+          </select>
+        </div>
+        <div>
+          <span class="field-label">Preferences (select up to 3)</span>
+          <div id="editPrefsList" class="pref-check-list"></div>
+        </div>
+        <div id="editError" class="alert alert-error hidden" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" id="editCancelBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="editSaveBtn" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Delete / Reset -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="card modal-card" style="max-width: 430px;">
+      <div class="kicker">Confirmation Required</div>
+      <h3 id="confirmTitle" class="panel-title" style="margin-bottom: 8px;"></h3>
+      <p id="confirmMessage" style="color: var(--muted); font-size: 0.92rem;"></p>
+      <div class="modal-actions">
+        <button type="button" id="confirmCancelBtn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>The Democracy Dialogue 2026 &ndash; Winter Edition &middot; <em>Question. Debate. Deliberate.</em></span>
+    <span aria-hidden="true">&middot;</span>
+    <a href="tdd_delegate_live_final.html">Delegate Portal</a>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var DEFAULT_GAS_URL =
+        'https://script.google.com/macros/s/AKfycbzxkMJmLpp4kmMhv5m8TTtOq6DlsNpQ_7nxkJzLmbMnZvBF-2UdbxSTZ6Oyjf2ZPoaJ/exec';
+
+      function resolveGasUrl() {
+        var host = window.location.hostname;
+        if (host === 'localhost' || host === '127.0.0.1') {
+          var override = new URLSearchParams(window.location.search).get('api');
+          if (override) return override;
+        }
+        return DEFAULT_GAS_URL;
+      }
+
+      var GAS_URL = resolveGasUrl();
+
+      var DEFAULT_CONFIG = {
+        mainAgenda:
+          'Redrawing Democracy: Does the April 2026 Delimitation Bill Strengthen Representation or Fracture Federalism?',
+        brochureUrl:
+          'https://drive.google.com/file/d/1yCPbDlpbrrwOqOAwPGyrhhEhHhSHIim4/view',
+        backgroundGuideUrl:
+          'https://drive.google.com/file/d/1QiQhiUtdfN1bdvMeLt3_4jVrFoordDva/view?usp=sharing',
+        provisionalNote:
+          'The preferred sub-agenda is not the final one, it will be allotted soon.',
+        spinMode: 'strict_alternating',
+        subAgendas: [
+          {
+            id: 1,
+            code: '01',
+            mainLine:
+              'Deliberation on the Foreign Contribution (Regulation) Amendment Bill, 2026:',
+            subHeading:
+              'Should Foreign Funding prioritize National Security Regulation or Civil Society Autonomy?',
+          },
+          {
+            id: 2,
+            code: '02',
+            mainLine:
+              'Deliberation on the Constitution (One Hundred and Thirty-First Amendment) Bill, 2026:',
+            subHeading:
+              'Does linking women\u2019s reservation to delimitation ensure constitutional fairness or delay political empowerment?',
+          },
+          {
+            id: 3,
+            code: '03',
+            mainLine:
+              'Deliberation on the Role of Youth Mobilization and Student Protests in Shaping Democratic Accountability and Political Transformation in India,',
+            subHeading:
+              'with Special Emphasis on Institutional Reforms and Public Order.',
+          },
+          {
+            id: 4,
+            code: '04',
+            mainLine:
+              'Deliberation on the Viksit Bharat Shiksha Adhishthan Bill, 2025:',
+            subHeading:
+              'Reforming Higher Education Governance, Institutional Autonomy, and Federal Balance.',
+          },
+        ],
+      };
+
+      var admin = {
+        pin: '',
+        authenticated: false,
+        config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+        delegates: [],
+        stats: null,
+        configDirty: false,
+        editingSubExpanded: {},
+        editingDelegateId: null,
+        pollTimer: null,
+        confirmResolver: null,
+      };
+
+      var els = {
+        syncStatusPill: document.getElementById('syncStatusPill'),
+        manualRefreshBtn: document.getElementById('manualRefreshBtn'),
+        lockAdminBtn: document.getElementById('lockAdminBtn'),
+        pinGate: document.getElementById('pinGate'),
+        pinForm: document.getElementById('pinForm'),
+        pinInput: document.getElementById('pinInput'),
+        pinError: document.getElementById('pinError'),
+        pinSubmitBtn: document.getElementById('pinSubmitBtn'),
+        adminMain: document.getElementById('adminMain'),
+        adminNotice: document.getElementById('adminNotice'),
+
+        kpiTotal: document.getElementById('kpiTotal'),
+        kpiLastSync: document.getElementById('kpiLastSync'),
+        kpiRuling: document.getElementById('kpiRuling'),
+        kpiOpp: document.getElementById('kpiOpp'),
+        kpiSpinMode: document.getElementById('kpiSpinMode'),
+        kpiNextSide: document.getElementById('kpiNextSide'),
+
+        configStatusPill: document.getElementById('configStatusPill'),
+        configForm: document.getElementById('configForm'),
+        cfgMainAgenda: document.getElementById('cfgMainAgenda'),
+        cfgBrochureUrl: document.getElementById('cfgBrochureUrl'),
+        cfgGuideUrl: document.getElementById('cfgGuideUrl'),
+        modeStrictBtn: document.getElementById('modeStrictBtn'),
+        modeRandomBtn: document.getElementById('modeRandomBtn'),
+        cfgSubAgendaEditors: document.getElementById('cfgSubAgendaEditors'),
+        saveConfigBtn: document.getElementById('saveConfigBtn'),
+
+        manualAddForm: document.getElementById('manualAddForm'),
+        addFullName: document.getElementById('addFullName'),
+        addSide: document.getElementById('addSide'),
+        addPrefsList: document.getElementById('addPrefsList'),
+        addFormError: document.getElementById('addFormError'),
+        manualAddBtn: document.getElementById('manualAddBtn'),
+
+        tableCountPill: document.getElementById('tableCountPill'),
+        searchInput: document.getElementById('searchInput'),
+        sideFilterSelect: document.getElementById('sideFilterSelect'),
+        exportCsvBtn: document.getElementById('exportCsvBtn'),
+        backupJsonBtn: document.getElementById('backupJsonBtn'),
+        resetAllBtn: document.getElementById('resetAllBtn'),
+        delegatesTableBody: document.getElementById('delegatesTableBody'),
+
+        editModal: document.getElementById('editModal'),
+        editForm: document.getElementById('editForm'),
+        editFullName: document.getElementById('editFullName'),
+        editSide: document.getElementById('editSide'),
+        editPrefsList: document.getElementById('editPrefsList'),
+        editError: document.getElementById('editError'),
+        editCancelBtn: document.getElementById('editCancelBtn'),
+        editSaveBtn: document.getElementById('editSaveBtn'),
+
+        confirmModal: document.getElementById('confirmModal'),
+        confirmTitle: document.getElementById('confirmTitle'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
+      };
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function extractReadableHtmlError(htmlText) {
+        try {
+          var doc = new DOMParser().parseFromString(htmlText, 'text/html');
+          var errMsgEl = doc.querySelector('.errorMessage, [style*="text-align:center"], .header');
+          if (errMsgEl && errMsgEl.textContent.trim()) {
+            var headerTxt = errMsgEl.textContent.trim();
+            if (headerTxt.toLowerCase().indexOf('you need access') !== -1) {
+              return 'You need access — in Google Apps Script Deploy settings, set "Who has access" to "Anyone".';
+            }
+            return headerTxt;
+          }
+          doc.querySelectorAll('script, style').forEach(function (n) { n.remove(); });
+          var txt = (doc.body ? doc.body.textContent : htmlText).replace(/\s+/g, ' ').trim();
+          if (txt.toLowerCase().indexOf('you need access') !== -1 || txt.toLowerCase().indexOf('sign in') !== -1 || txt.toLowerCase().indexOf('accounts.google.com') !== -1) {
+            return 'Google Apps Script requires public Web App access ("Who has access: Anyone").';
+          }
+          return txt.slice(0, 260) || 'Unexpected HTML response from Google Apps Script.';
+        } catch (e) {
+          return 'Unexpected non-JSON response from Google Apps Script.';
+        }
+      }
+
+      async function parseResponseText(response) {
+        var rawText = await response.text();
+        var trimmed = rawText.trim();
+        var data = null;
+        try {
+          data = JSON.parse(trimmed);
+        } catch (e) {
+          throw new Error(
+            'Apps Script response error (HTTP ' +
+              response.status +
+              '): ' +
+              extractReadableHtmlError(trimmed)
+          );
+        }
+        if (!response.ok) {
+          throw new Error(
+            (data && (data.message || data.error)) || 'HTTP error ' + response.status
+          );
+        }
+        if (data && (data.ok === false || data.error)) {
+          throw new Error(data.message || data.error || 'Operation failed.');
+        }
+        return data;
+      }
+
+      async function gasPost(payload) {
+        var response;
+        try {
+          response = await fetch(GAS_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+          });
+        } catch (netErr) {
+          throw new Error(
+            'Network error reaching Google Apps Script (' +
+              (netErr && netErr.message ? netErr.message : 'Request failed') +
+              '). Check Web App deployment.'
+          );
+        }
+        return parseResponseText(response);
+      }
+
+      async function gasGet(action) {
+        var sep = GAS_URL.indexOf('?') === -1 ? '?' : '&';
+        var url = GAS_URL + sep + 'action=' + encodeURIComponent(action);
+        var response;
+        try {
+          response = await fetch(url, {
+            method: 'GET',
+            redirect: 'follow',
+          });
+        } catch (netErr) {
+          throw new Error(
+            'Network error reaching Google Apps Script (' +
+              (netErr && netErr.message ? netErr.message : 'Request failed') +
+              ').'
+          );
+        }
+        return parseResponseText(response);
+      }
+
+      var noticeTimer = null;
+      function showNotice(msg, isError) {
+        clearTimeout(noticeTimer);
+        els.adminNotice.textContent = msg;
+        els.adminNotice.className = 'alert ' + (isError ? 'alert-error' : 'alert-ok');
+        noticeTimer = setTimeout(function () {
+          els.adminNotice.classList.add('hidden');
+        }, 4500);
+      }
+
+      function setSyncPill(kind, label) {
+        els.syncStatusPill.classList.remove('is-live', 'is-err', 'is-warn');
+        if (kind) els.syncStatusPill.classList.add(kind);
+        els.syncStatusPill.textContent = label;
+      }
+
+      function normalizeSide(side) {
+        return String(side || '').toLowerCase() === 'opposition' ? 'Opposition' : 'Ruling';
+      }
+
+      function parsePrefsField(raw) {
+        if (Array.isArray(raw)) return raw.filter(Boolean).slice(0, 3);
+        if (typeof raw === 'string') {
+          var s = raw.trim();
+          if (!s) return [];
+          if (s.charAt(0) === '[') {
+            try {
+              var arr = JSON.parse(s);
+              if (Array.isArray(arr)) return arr.filter(Boolean).slice(0, 3);
+            } catch (e) {}
+          }
+          return s.split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3);
+        }
+        return [];
+      }
+
+      function renderSideBadgeHtml(side) {
+        var s = normalizeSide(side);
+        if (s === 'Opposition') {
+          return (
+            '<span class="side-badge is-opposition">' +
+            '<img src="image_3c6684.png" alt="INDIA" onload="this.parentElement.classList.add(\'has-img\')" onerror="this.style.display=\'none\'" />' +
+            '<span class="badge-monogram" aria-hidden="true">IN</span>' +
+            '<span>Opposition (INDIA)</span>' +
+            '</span>'
+          );
+        }
+        return (
+          '<span class="side-badge is-ruling">' +
+          '<img src="image_3c631e.jpg" alt="NDA" onload="this.parentElement.classList.add(\'has-img\')" onerror="this.style.display=\'none\'" />' +
+          '<span class="badge-monogram" aria-hidden="true">ND</span>' +
+          '<span>Ruling (NDA)</span>' +
+          '</span>'
+        );
+      }
+
+      function normalizeConfig(rawCfg) {
+        if (!rawCfg || typeof rawCfg !== 'object') return admin.config;
+        var subs =
+          Array.isArray(rawCfg.subAgendas) && rawCfg.subAgendas.length
+            ? rawCfg.subAgendas.map(function (item, idx) {
+                var code = item.code || String(idx + 1).padStart(2, '0');
+                return {
+                  id: item.id != null ? item.id : idx + 1,
+                  code: code,
+                  mainLine: String(item.mainLine || '').trim(),
+                  subHeading: String(item.subHeading || '').trim(),
+                };
+              })
+            : DEFAULT_CONFIG.subAgendas;
+
+        return {
+          mainAgenda: String(rawCfg.mainAgenda || DEFAULT_CONFIG.mainAgenda),
+          brochureUrl: String(rawCfg.brochureUrl || DEFAULT_CONFIG.brochureUrl),
+          backgroundGuideUrl: String(
+            rawCfg.backgroundGuideUrl || DEFAULT_CONFIG.backgroundGuideUrl
+          ),
+          provisionalNote: String(
+            rawCfg.provisionalNote || DEFAULT_CONFIG.provisionalNote
+          ),
+          spinMode: rawCfg.spinMode === 'random' ? 'random' : 'strict_alternating',
+          subAgendas: subs,
+        };
+      }
+
+      function applyStatePayload(data) {
+        if (data.config) {
+          admin.config = normalizeConfig(data.config);
+        }
+        if (Array.isArray(data.delegates)) {
+          admin.delegates = data.delegates.map(function (d) {
+            return {
+              id: String(d.id || ''),
+              fullName: String(d.fullName || ''),
+              side: normalizeSide(d.side),
+              alliance: normalizeSide(d.side) === 'Opposition' ? 'INDIA' : 'NDA',
+              preferences: parsePrefsField(d.preferences),
+              timestamp: String(d.timestamp || ''),
+            };
+          });
+        }
+        admin.stats = data.stats || null;
+        renderAll();
+      }
+
+      function renderKpis() {
+        var total = admin.delegates.length;
+        var ruling = admin.delegates.filter(function (d) { return d.side === 'Ruling'; }).length;
+        var opp = admin.delegates.filter(function (d) { return d.side === 'Opposition'; }).length;
+
+        els.kpiTotal.textContent = String(total);
+        els.kpiRuling.textContent = String(ruling);
+        els.kpiOpp.textContent = String(opp);
+        els.kpiLastSync.textContent = 'Last synced ' + new Date().toLocaleTimeString();
+
+        var isRandom = admin.config.spinMode === 'random';
+        els.kpiSpinMode.textContent = isRandom ? '50/50 Random' : 'Strict Alternating';
+        if (isRandom) {
+          els.kpiNextSide.textContent = 'Unconstrained coin-flip draw';
+        } else {
+          var next =
+            (admin.stats && admin.stats.nextSide) ||
+            (ruling <= opp ? 'Ruling (NDA)' : 'Opposition (INDIA)');
+          els.kpiNextSide.textContent = 'Next spin: ' + (next === 'Opposition' ? 'Opposition (INDIA)' : next === 'Ruling' ? 'Ruling (NDA)' : next);
+        }
+      }
+
+      function renderSpinModeButtons(mode) {
+        var strict = mode !== 'random';
+        els.modeStrictBtn.classList.toggle('is-active', strict);
+        els.modeRandomBtn.classList.toggle('is-active', !strict);
+      }
+
+      function renderConfigEditors() {
+        if (admin.configDirty) return;
+
+        els.cfgMainAgenda.value = admin.config.mainAgenda;
+        els.cfgBrochureUrl.value = admin.config.brochureUrl;
+        els.cfgGuideUrl.value = admin.config.backgroundGuideUrl;
+        renderSpinModeButtons(admin.config.spinMode);
+
+        els.cfgSubAgendaEditors.innerHTML = admin.config.subAgendas
+          .map(function (sub, idx) {
+            var code = sub.code || String(idx + 1).padStart(2, '0');
+            var expanded = Boolean(admin.editingSubExpanded[code]);
+            return (
+              '<div class="sub-editor-box" data-sub-editor="' + escapeHtml(code) + '">' +
+                '<div class="sub-editor-head">' +
+                  '<strong class="mono">Sub-Agenda ' + escapeHtml(code) + '</strong>' +
+                  '<button type="button" class="btn btn-secondary btn-sm" data-toggle-sub-edit="' + escapeHtml(code) + '">' +
+                    (expanded ? 'Hide Sub-Heading' : 'Edit Sub-Heading') +
+                  '</button>' +
+                '</div>' +
+                '<input type="text" class="input" data-sub-main="' + escapeHtml(code) + '" value="' + escapeHtml(sub.mainLine) + '" placeholder="Main line" required />' +
+                '<div class="' + (expanded ? '' : 'hidden') + '" data-sub-heading-wrap="' + escapeHtml(code) + '">' +
+                  '<label class="field-label">Expandable Sub-Heading</label>' +
+                  '<textarea class="textarea" rows="2" data-sub-heading="' + escapeHtml(code) + '">' + escapeHtml(sub.subHeading) + '</textarea>' +
+                '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
+
+        els.configStatusPill.textContent = 'Synced';
+        els.configStatusPill.className = 'pill is-live';
+      }
+
+      function buildPrefCheckboxesHtml(containerName, selectedList) {
+        return admin.config.subAgendas
+          .map(function (sub) {
+            var code = String(sub.code || sub.id);
+            var checked = selectedList.indexOf(code) !== -1;
+            return (
+              '<label class="pref-check-item">' +
+                '<input type="checkbox" name="' + escapeHtml(containerName) + '" value="' + escapeHtml(code) + '" ' + (checked ? 'checked' : '') + ' />' +
+                '<span><strong class="mono">' + escapeHtml(code) + '.</strong> ' + escapeHtml(sub.mainLine) + '</span>' +
+              '</label>'
+            );
+          })
+          .join('');
+      }
+
+      function renderAddFormPrefs() {
+        var currentChecked = Array.prototype.slice
+          .call(els.addPrefsList.querySelectorAll('input:checked'))
+          .map(function (el) { return el.value; });
+        els.addPrefsList.innerHTML = buildPrefCheckboxesHtml('addPref', currentChecked);
+      }
+
+      function formatPrefDisplay(codeOrTitle) {
+        var found = admin.config.subAgendas.find(function (s) {
+          return String(s.code) === String(codeOrTitle) || String(s.id) === String(codeOrTitle) || s.mainLine === codeOrTitle;
+        });
+        if (found) return found.code + '. ' + found.mainLine;
+        return String(codeOrTitle);
+      }
+
+      function renderTable() {
+        var query = els.searchInput.value.trim().toLowerCase();
+        var sideFilter = els.sideFilterSelect.value;
+
+        var filtered = admin.delegates.filter(function (d) {
+          if (sideFilter !== 'all' && d.side !== sideFilter) return false;
+          if (!query) return true;
+          var prefText = (d.preferences || []).map(formatPrefDisplay).join(' ').toLowerCase();
+          return (
+            d.fullName.toLowerCase().indexOf(query) !== -1 ||
+            d.side.toLowerCase().indexOf(query) !== -1 ||
+            d.alliance.toLowerCase().indexOf(query) !== -1 ||
+            prefText.indexOf(query) !== -1
+          );
+        });
+
+        els.tableCountPill.textContent = filtered.length + ' of ' + admin.delegates.length + ' delegates';
+
+        if (filtered.length === 0) {
+          els.delegatesTableBody.innerHTML =
+            '<tr><td colspan="6" style="text-align:center; padding: 26px; color: var(--muted);">' +
+            (admin.delegates.length === 0
+              ? 'No delegates have spun yet.'
+              : 'No delegates match the active filter.') +
+            '</td></tr>';
+          return;
+        }
+
+        els.delegatesTableBody.innerHTML = filtered
+          .map(function (d, idx) {
+            var prefs = Array.isArray(d.preferences) ? d.preferences : [];
+            var prefsHtml = prefs.length
+              ? '<div class="pref-tags">' +
+                prefs
+                  .map(function (p, i) {
+                    return '<span class="pref-tag"><strong>#' + (i + 1) + ':</strong> ' + escapeHtml(formatPrefDisplay(p)) + '</span>';
+                  })
+                  .join('') +
+                '</div>'
+              : '<span style="color:var(--muted); font-size:0.82rem;">Pending selection</span>';
+
+            return (
+              '<tr>' +
+                '<td class="mono">' + (idx + 1) + '</td>' +
+                '<td><strong>' + escapeHtml(d.fullName) + '</strong></td>' +
+                '<td>' + renderSideBadgeHtml(d.side) + '</td>' +
+                '<td>' + prefsHtml + '</td>' +
+                '<td class="mono" style="font-size:0.8rem;">' + escapeHtml(d.timestamp) + '</td>' +
+                '<td class="col-actions">' +
+                  '<button type="button" class="btn btn-secondary btn-sm" data-edit-id="' + escapeHtml(d.id) + '">Edit</button> ' +
+                  '<button type="button" class="btn btn-danger btn-sm" data-delete-id="' + escapeHtml(d.id) + '">Delete</button>' +
+                '</td>' +
+              '</tr>'
+            );
+          })
+          .join('');
+      }
+
+      function renderAll() {
+        renderKpis();
+        renderConfigEditors();
+        renderAddFormPrefs();
+        renderTable();
+      }
+
+      function markConfigDirty() {
+        admin.configDirty = true;
+        els.configStatusPill.textContent = 'Unsaved Edits';
+        els.configStatusPill.className = 'pill is-warn';
+      }
+
+      async function applyMutationResult(res) {
+        applyStatePayload(res);
+        if (!Array.isArray(res.delegates)) {
+          await fetchAdminState(false);
+        }
+      }
+
+      async function fetchAdminState(isManual) {
+        if (!admin.authenticated) return;
+        try {
+          var data;
+          try {
+            data = await gasGet('state');
+          } catch (getErr) {
+            if (getErr.message && getErr.message.indexOf('doGet') !== -1) {
+              data = await gasPost({ action: 'state', pin: admin.pin });
+            } else {
+              throw getErr;
+            }
+          }
+          applyStatePayload(data);
+          setSyncPill('is-live', 'Live Sync (6s)');
+          if (isManual) showNotice('Live state refreshed.', false);
+        } catch (err) {
+          setSyncPill('is-err', 'Sync Error');
+          if (isManual) showNotice(err.message, true);
+        }
+      }
+
+      function enforceMax3Checkboxes(container, changedCheckbox, errorEl) {
+        var checked = container.querySelectorAll('input[type="checkbox"]:checked');
+        if (checked.length > 3) {
+          changedCheckbox.checked = false;
+          if (errorEl) {
+            errorEl.textContent = 'You can select up to 3 sub-agenda preferences.';
+            errorEl.classList.remove('hidden');
+          }
+        } else if (errorEl) {
+          errorEl.classList.add('hidden');
+        }
+      }
+
+      function openConfirm(title, message, btnText) {
+        els.confirmTitle.textContent = title;
+        els.confirmMessage.textContent = message;
+        els.confirmOkBtn.textContent = btnText || 'Confirm';
+        els.confirmModal.classList.remove('hidden');
+        return new Promise(function (resolve) {
+          admin.confirmResolver = resolve;
+        });
+      }
+
+      function closeConfirm(ok) {
+        els.confirmModal.classList.add('hidden');
+        if (admin.confirmResolver) {
+          var fn = admin.confirmResolver;
+          admin.confirmResolver = null;
+          fn(ok);
+        }
+      }
+
+      function lockPanel() {
+        admin.authenticated = false;
+        admin.pin = '';
+        clearInterval(admin.pollTimer);
+        admin.pollTimer = null;
+        els.pinGate.classList.remove('hidden');
+        els.adminMain.classList.add('hidden');
+        els.syncStatusPill.classList.add('hidden');
+        els.manualRefreshBtn.classList.add('hidden');
+        els.lockAdminBtn.classList.add('hidden');
+        els.pinInput.value = '';
+      }
+
+      function unlockPanel(initialData) {
+        admin.authenticated = true;
+        els.pinGate.classList.add('hidden');
+        els.adminMain.classList.remove('hidden');
+        els.syncStatusPill.classList.remove('hidden');
+        els.manualRefreshBtn.classList.remove('hidden');
+        els.lockAdminBtn.classList.remove('hidden');
+        applyStatePayload(initialData);
+        setSyncPill('is-live', 'Live Sync (6s)');
+
+        clearInterval(admin.pollTimer);
+        admin.pollTimer = setInterval(function () {
+          if (admin.authenticated && !admin.editingDelegateId) {
+            fetchAdminState(false);
+          }
+        }, 6000);
+      }
+
+      // ---- Event Listeners ----
+      els.pinForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var pin = els.pinInput.value.trim();
+        els.pinError.classList.add('hidden');
+        els.pinSubmitBtn.disabled = true;
+        els.pinSubmitBtn.textContent = 'Verifying PIN…';
+
+        try {
+          var res = await gasPost({ action: 'adminAuth', pin: pin });
+          admin.pin = pin;
+          unlockPanel(res);
+          // Fetch full state if adminAuth didn't bundle delegates
+          if (!Array.isArray(res.delegates)) {
+            await fetchAdminState(false);
+          }
+        } catch (err) {
+          els.pinError.textContent = err.message;
+          els.pinError.classList.remove('hidden');
+        } finally {
+          els.pinSubmitBtn.disabled = false;
+          els.pinSubmitBtn.textContent = 'Unlock Admin Panel';
+        }
+      });
+
+      els.lockAdminBtn.addEventListener('click', lockPanel);
+      els.manualRefreshBtn.addEventListener('click', function () {
+        fetchAdminState(true);
+      });
+
+      els.configForm.addEventListener('input', markConfigDirty);
+
+      els.modeStrictBtn.addEventListener('click', function () {
+        admin.config.spinMode = 'strict_alternating';
+        renderSpinModeButtons('strict_alternating');
+        markConfigDirty();
+      });
+
+      els.modeRandomBtn.addEventListener('click', function () {
+        admin.config.spinMode = 'random';
+        renderSpinModeButtons('random');
+        markConfigDirty();
+      });
+
+      els.cfgSubAgendaEditors.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-toggle-sub-edit]');
+        if (!btn) return;
+        var code = btn.dataset.toggleSubEdit;
+        admin.editingSubExpanded[code] = !admin.editingSubExpanded[code];
+        var wrap = els.cfgSubAgendaEditors.querySelector('[data-sub-heading-wrap="' + code + '"]');
+        if (wrap) wrap.classList.toggle('hidden', !admin.editingSubExpanded[code]);
+        btn.textContent = admin.editingSubExpanded[code] ? 'Hide Sub-Heading' : 'Edit Sub-Heading';
+      });
+
+      els.configForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        els.saveConfigBtn.disabled = true;
+        els.saveConfigBtn.textContent = 'Saving…';
+
+        try {
+          var updatedSubs = admin.config.subAgendas.map(function (sub, idx) {
+            var code = sub.code || String(idx + 1).padStart(2, '0');
+            var mainInput = els.cfgSubAgendaEditors.querySelector('[data-sub-main="' + code + '"]');
+            var headInput = els.cfgSubAgendaEditors.querySelector('[data-sub-heading="' + code + '"]');
+            return {
+              id: sub.id != null ? sub.id : idx + 1,
+              code: code,
+              mainLine: mainInput ? mainInput.value.trim() : sub.mainLine,
+              subHeading: headInput ? headInput.value.trim() : sub.subHeading,
+            };
+          });
+
+          var payloadConfig = {
+            mainAgenda: els.cfgMainAgenda.value.trim(),
+            brochureUrl: els.cfgBrochureUrl.value.trim(),
+            backgroundGuideUrl: els.cfgGuideUrl.value.trim(),
+            spinMode: admin.config.spinMode,
+            subAgendas: updatedSubs,
+          };
+
+          var res = await gasPost({
+            action: 'adminSaveConfig',
+            pin: admin.pin,
+            config: payloadConfig,
+          });
+          admin.configDirty = false;
+          await applyMutationResult(res);
+          showNotice('Configuration saved to Google Sheets.', false);
+        } catch (err) {
+          showNotice(err.message, true);
+        } finally {
+          els.saveConfigBtn.disabled = false;
+          els.saveConfigBtn.textContent = 'Save Configuration';
+        }
+      });
+
+      els.addPrefsList.addEventListener('change', function (e) {
+        if (e.target.type === 'checkbox') {
+          enforceMax3Checkboxes(els.addPrefsList, e.target, els.addFormError);
+        }
+      });
+
+      els.manualAddForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        els.addFormError.classList.add('hidden');
+        var fullName = els.addFullName.value.trim().replace(/\s+/g, ' ');
+        if (fullName.split(' ').filter(Boolean).length < 2) {
+          els.addFormError.textContent = 'Please enter full name (at least 2 words).';
+          els.addFormError.classList.remove('hidden');
+          return;
+        }
+        var prefs = Array.prototype.slice
+          .call(els.addPrefsList.querySelectorAll('input:checked'))
+          .map(function (c) { return c.value; })
+          .slice(0, 3);
+
+        els.manualAddBtn.disabled = true;
+        els.manualAddBtn.textContent = 'Adding…';
+
+        try {
+          var res = await gasPost({
+            action: 'adminAdd',
+            pin: admin.pin,
+            fullName: fullName,
+            side: els.addSide.value,
+            preferences: prefs,
+          });
+          els.addFullName.value = '';
+          els.addPrefsList.querySelectorAll('input:checked').forEach(function (c) {
+            c.checked = false;
+          });
+          await applyMutationResult(res);
+          showNotice('Delegate "' + fullName + '" added.', false);
+        } catch (err) {
+          els.addFormError.textContent = err.message;
+          els.addFormError.classList.remove('hidden');
+        } finally {
+          els.manualAddBtn.disabled = false;
+          els.manualAddBtn.textContent = 'Add Delegate';
+        }
+      });
+
+      els.searchInput.addEventListener('input', renderTable);
+      els.sideFilterSelect.addEventListener('change', renderTable);
+
+      els.delegatesTableBody.addEventListener('click', async function (e) {
+        var editBtn = e.target.closest('button[data-edit-id]');
+        if (editBtn) {
+          var id = editBtn.dataset.editId;
+          var del = admin.delegates.find(function (d) { return d.id === id; });
+          if (!del) return;
+          admin.editingDelegateId = del.id;
+          els.editFullName.value = del.fullName;
+          els.editSide.value = del.side;
+          els.editPrefsList.innerHTML = buildPrefCheckboxesHtml('editPref', del.preferences || []);
+          els.editError.classList.add('hidden');
+          els.editModal.classList.remove('hidden');
+          return;
+        }
+
+        var delBtn = e.target.closest('button[data-delete-id]');
+        if (delBtn) {
+          var targetId = delBtn.dataset.deleteId;
+          var row = admin.delegates.find(function (d) { return d.id === targetId; });
+          var ok = await openConfirm(
+            'Delete Delegate Record',
+            'Delete "' + (row ? row.fullName : targetId) + '" from the Google Sheet?',
+            'Delete'
+          );
+          if (!ok) return;
+          try {
+            var res = await gasPost({
+              action: 'adminDelete',
+              pin: admin.pin,
+              id: targetId,
+            });
+            await applyMutationResult(res);
+            showNotice('Delegate record deleted.', false);
+          } catch (err) {
+            showNotice(err.message, true);
+          }
+        }
+      });
+
+      els.editPrefsList.addEventListener('change', function (e) {
+        if (e.target.type === 'checkbox') {
+          enforceMax3Checkboxes(els.editPrefsList, e.target, els.editError);
+        }
+      });
+
+      els.editCancelBtn.addEventListener('click', function () {
+        admin.editingDelegateId = null;
+        els.editModal.classList.add('hidden');
+      });
+
+      els.editForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        els.editError.classList.add('hidden');
+        var fullName = els.editFullName.value.trim().replace(/\s+/g, ' ');
+        if (fullName.split(' ').filter(Boolean).length < 2) {
+          els.editError.textContent = 'Full name must have at least 2 words.';
+          els.editError.classList.remove('hidden');
+          return;
+        }
+        var prefs = Array.prototype.slice
+          .call(els.editPrefsList.querySelectorAll('input:checked'))
+          .map(function (c) { return c.value; })
+          .slice(0, 3);
+
+        els.editSaveBtn.disabled = true;
+        els.editSaveBtn.textContent = 'Saving…';
+
+        try {
+          var res = await gasPost({
+            action: 'adminEdit',
+            pin: admin.pin,
+            id: admin.editingDelegateId,
+            fullName: fullName,
+            side: els.editSide.value,
+            preferences: prefs,
+          });
+          admin.editingDelegateId = null;
+          els.editModal.classList.add('hidden');
+          await applyMutationResult(res);
+          showNotice('Delegate "' + fullName + '" updated.', false);
+        } catch (err) {
+          els.editError.textContent = err.message;
+          els.editError.classList.remove('hidden');
+        } finally {
+          els.editSaveBtn.disabled = false;
+          els.editSaveBtn.textContent = 'Save Changes';
+        }
+      });
+
+      // CSV & JSON Exports
+      function csvCell(val) {
+        var s = String(val == null ? '' : val);
+        if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }
+
+      function downloadFile(content, filename, mime) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      els.exportCsvBtn.addEventListener('click', function () {
+        var headers = [
+          '#',
+          'Full Name',
+          'Side',
+          'Alliance',
+          'Preference 1',
+          'Preference 2',
+          'Preference 3',
+          'Timestamp',
+        ];
+        var lines = [headers.map(csvCell).join(',')];
+        admin.delegates.forEach(function (d, idx) {
+          var p = Array.isArray(d.preferences) ? d.preferences : [];
+          lines.push(
+            [
+              idx + 1,
+              d.fullName,
+              d.side,
+              d.alliance,
+              p[0] ? formatPrefDisplay(p[0]) : '',
+              p[1] ? formatPrefDisplay(p[1]) : '',
+              p[2] ? formatPrefDisplay(p[2]) : '',
+              d.timestamp,
+            ]
+              .map(csvCell)
+              .join(',')
+          );
+        });
+        downloadFile(
+          lines.join('\r\n') + '\r\n',
+          'tdd_2026_allocations.csv',
+          'text/csv;charset=utf-8;'
+        );
+      });
+
+      els.backupJsonBtn.addEventListener('click', function () {
+        var backup = {
+          exportedAt: new Date().toISOString(),
+          config: admin.config,
+          stats: admin.stats,
+          delegates: admin.delegates,
+        };
+        downloadFile(
+          JSON.stringify(backup, null, 2),
+          'tdd_2026_backup.json',
+          'application/json;charset=utf-8;'
+        );
+      });
+
+      els.resetAllBtn.addEventListener('click', async function () {
+        var ok = await openConfirm(
+          'Reset All Delegates',
+          'This will permanently clear all ' + admin.delegates.length + ' delegate records from the Google Sheet. Agendas and URLs will be preserved.',
+          'Reset All'
+        );
+        if (!ok) return;
+        try {
+          var res = await gasPost({ action: 'adminReset', pin: admin.pin });
+          await applyMutationResult(res);
+          showNotice('All delegate allocations reset.', false);
+        } catch (err) {
+          showNotice(err.message, true);
+        }
+      });
+
+      els.confirmCancelBtn.addEventListener('click', function () { closeConfirm(false); });
+      els.confirmOkBtn.addEventListener('click', function () { closeConfirm(true); });
+      els.confirmModal.addEventListener('click', function (e) {
+        if (e.target === els.confirmModal) closeConfirm(false);
+      });
+    })();
+  </script>
+</body>
+</html>
